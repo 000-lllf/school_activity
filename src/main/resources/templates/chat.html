@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能聊天助手</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- 配置Tailwind自定义主题 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'rgba(41,177,89,0.92)', // 主色调：
+                        secondary: '#63ef7f', // 次要色调：
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .message-appear {
+                animation: messageAppear 0.3s ease-out forwards;
+            }
+            @keyframes messageAppear {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+<!-- 顶部导航栏 -->
+<header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white">
+                <i class="fa fa-comments text-xl"></i>
+            </div>
+            <h1 class="text-xl font-semibold">智能聊天助手</h1>
+            <!-- 清空消息按钮 -->
+            <button id="clear-chat-btn" class="flex items-center space-x-2 text-gray-500 hover:text-red-500 transition-colors">
+                <i class="fa fa-trash"></i>
+                <span class="hidden sm:inline">清空对话</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- 主要聊天区域 -->
+<main class="flex-1 flex overflow-hidden">
+    <!-- 聊天内容区域 -->
+    <section class="flex-1 flex flex-col bg-gray-50 overflow-hidden">
+        <!-- 聊天消息区域 -->
+        <div id="chat-messages" class="flex-1 p-4 md:p-6 overflow-y-auto scrollbar-hide space-y-6">
+            <!-- 初始欢迎消息 -->
+            <div class="flex items-start space-x-3 message-appear">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex-shrink-0 flex items-center justify-center text-white">
+                    <i class="fa fa-robot"></i>
+                </div>
+                <div class="max-w-[85%]">
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm">
+                        <p class="leading-relaxed">你好！我是智能聊天助手，有什么可以帮助你的吗？</p>
+                    </div>
+                    <span class="text-xs text-gray-400 mt-1 block">刚刚</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="p-4 border-t border-gray-200 bg-white">
+            <form id="chat-form" class="relative">
+          <textarea id="message-input" rows="1" placeholder="输入消息..."
+                    class="w-full pl-4 pr-20 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none transition-all text-base"></textarea>
+
+                <button type="submit" class="absolute right-3 bottom-3 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary/90 transition-colors">
+                    <i class="fa fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<script>
+    // 全局变量：会话ID（用于区分不同对话）
+    let sessionId = null;
+
+    // 初始化页面
+    document.addEventListener('DOMContentLoaded', () => {
+        // 生成新会话ID
+        sessionId = generateSessionId();
+        // 处理输入框高度自适应
+        initTextareaAutoResize();
+        // 处理表单提交
+        initFormSubmit();
+    });
+
+    // 生成会话ID（UUID简化版）
+    function generateSessionId() {
+        return 'chat_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    }
+
+    // 输入框高度自适应
+    function initTextareaAutoResize() {
+        const textarea = document.getElementById('message-input');
+        textarea.addEventListener('input', () => {
+            textarea.style.height = 'auto';
+            const maxHeight = 120; // 最大高度限制
+            if (textarea.scrollHeight > maxHeight) {
+                textarea.style.height = `${maxHeight}px`;
+                textarea.style.overflowY = 'auto';
+            } else {
+                textarea.style.height = `${textarea.scrollHeight}px`;
+                textarea.style.overflowY = 'hidden';
+            }
+        });
+    }
+
+    // 表单提交处理
+    function initFormSubmit() {
+        const chatForm = document.getElementById('chat-form');
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const textarea = document.getElementById('message-input');
+            const messageText = textarea.value.trim();
+
+            if (!messageText) return; // 空消息不处理
+
+            // 添加用户消息到界面
+            addUserMessage(messageText);
+
+            // 清空输入框并重置高度
+            textarea.value = '';
+            textarea.style.height = 'auto';
+
+            // 显示"正在输入"提示
+            const typingIndicatorId = addTypingIndicator();
+
+            try {
+                // 调用后端流式接口
+                await callStreamApi(messageText, typingIndicatorId);
+            } catch (error) {
+                console.error('请求失败:', error);
+                // 替换为错误消息
+                replaceTypingWithErrorMessage(typingIndicatorId);
+            }
+        });
+    }
+
+    // 添加用户消息到聊天区域
+    function addUserMessage(content) {
+        const chatMessages = document.getElementById('chat-messages');
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const messageHtml = `
+        <div class="flex items-start justify-end space-x-3 message-appear">
+          <div class="max-w-[85%]">
+            <div class="bg-primary text-white p-4 rounded-2xl rounded-tr-none shadow-sm">
+              <p class="leading-relaxed">${escapeHtml(content)}</p>
+            </div>
+            <span class="text-xs text-gray-400 mt-1 block text-right">${time}</span>
+          </div>
+          <div class="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border-2 border-primary">
+            <img src="https://picsum.photos/id/64/200" alt="用户头像" class="w-full h-full object-cover">
+          </div>
+        </div>
+      `;
+
+        chatMessages.insertAdjacentHTML('beforeend', messageHtml);
+        scrollToBottom();
+    }
+
+    // 添加"正在输入"提示
+    function addTypingIndicator() {
+        const chatMessages = document.getElementById('chat-messages');
+        const indicatorId = 'typing_' + Date.now();
+
+        const indicatorHtml = `
+        <div id="${indicatorId}" class="flex items-start space-x-3 message-appear">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex-shrink-0 flex items-center justify-center text-white">
+            <i class="fa fa-robot"></i>
+          </div>
+          <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm">
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+        chatMessages.insertAdjacentHTML('beforeend', indicatorHtml);
+        scrollToBottom();
+        return indicatorId;
+    }
+
+    // 找到callStreamApi函数，修改其中的解析逻辑
+    async function callStreamApi(message, typingIndicatorId) {
+        const requestData = {
+            sessionId: sessionId,
+            message: message
+        };
+
+        const response = await fetch('/chat/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestData)
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP错误: ${response.status}`);
+        }
+
+        removeTypingIndicator(typingIndicatorId);
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let aiMessageElement = null;
+        let fullContent = '';
+
+        aiMessageElement = createAiMessageContainer();
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value, { stream: true });
+            // 关键修复：前端强制移除所有可能的data:前缀
+            const cleanedChunk = chunk.replace(/data:/g, '').trim(); // 全局替换所有data:
+
+            if (cleanedChunk === '[DONE]') break;
+            if (cleanedChunk) {
+                fullContent += cleanedChunk;
+                updateAiMessageContent(aiMessageElement, fullContent);
+            }
+        }
+    }
+    // 在聊天区域初始化时添加懒加载逻辑
+    function initLazyLoad() {
+        const chatMessages = document.getElementById('chat-messages');
+        // 监听滚动，加载更多历史消息
+        chatMessages.addEventListener('scroll', () => {
+            if (chatMessages.scrollTop === 0) {
+                loadMoreHistory(); // 加载更早的消息
+            }
+        });
+    }
+
+    // 创建AI消息容器
+    function createAiMessageContainer() {
+        const chatMessages = document.getElementById('chat-messages');
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const messageId = 'ai_msg_' + Date.now();
+
+        const messageHtml = `
+        <div id="${messageId}" class="flex items-start space-x-3 message-appear">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex-shrink-0 flex items-center justify-center text-white">
+            <i class="fa fa-robot"></i>
+          </div>
+          <div class="max-w-[85%]">
+            <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm">
+              <p id="${messageId}_content" class="leading-relaxed"></p>
+            </div>
+            <span class="text-xs text-gray-400 mt-1 block">${time}</span>
+          </div>
+        </div>
+      `;
+
+        chatMessages.insertAdjacentHTML('beforeend', messageHtml);
+        scrollToBottom();
+        return document.getElementById(`${messageId}_content`);
+    }
+
+    // 更新AI消息内容
+    function updateAiMessageContent(element, content) {
+        element.innerHTML = escapeHtml(content);
+        scrollToBottom();
+    }
+
+    // 移除"正在输入"提示
+    function removeTypingIndicator(indicatorId) {
+        const indicator = document.getElementById(indicatorId);
+        if (indicator) {
+            indicator.remove();
+        }
+    }
+
+    // 替换为错误消息
+    function replaceTypingWithErrorMessage(typingIndicatorId) {
+        removeTypingIndicator(typingIndicatorId);
+
+        const chatMessages = document.getElementById('chat-messages');
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const errorHtml = `
+        <div class="flex items-start space-x-3 message-appear">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex-shrink-0 flex items-center justify-center text-white">
+            <i class="fa fa-robot"></i>
+          </div>
+          <div class="max-w-[85%]">
+            <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm">
+              <p class="leading-relaxed text-red-500">抱歉，请求失败，请稍后再试</p>
+            </div>
+            <span class="text-xs text-gray-400 mt-1 block">${time}</span>
+          </div>
+        </div>
+      `;
+
+        chatMessages.insertAdjacentHTML('beforeend', errorHtml);
+        scrollToBottom();
+    }
+
+    // 滚动到最新消息
+    function scrollToBottom() {
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // HTML转义（防止XSS）
+    function escapeHtml(unsafe) {
+        return unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // 清空所有消息
+    // 在初始化代码中添加
+    function initClearChatButton() {
+        document.getElementById('clear-chat-btn').addEventListener('click', () => {
+            // 重新生成会话ID - 强制全新对话
+            sessionId = generateSessionId();
+
+            // 清空聊天记录，只保留欢迎消息
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = `
+            <div class="flex items-start space-x-3 message-appear">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex-shrink-0 flex items-center justify-center text-white">
+                    <i class="fa fa-robot"></i>
+                </div>
+                <div class="max-w-[85%]">
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm">
+                        <p class="leading-relaxed">你好！我是智能聊天助手，有什么可以帮助你的吗？</p>
+                    </div>
+                    <span class="text-xs text-gray-400 mt-1 block">刚刚</span>
+                </div>
+            </div>
+        `;
+        });
+    }
+    function clearAllMessages() {
+        const chatMessages = document.getElementById('chat-messages');
+        // 清空聊天区域
+        chatMessages.innerHTML = '';
+
+        // 生成新的会话ID
+        sessionId = generateSessionId();
+
+        // 添加新的欢迎消息
+        const welcomeHtml = `
+        <div class="flex items-start space-x-3 message-appear">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex-shrink-0 flex items-center justify-center text-white">
+            <i class="fa fa-robot"></i>
+          </div>
+          <div class="max-w-[85%]">
+            <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm">
+              <p class="leading-relaxed">对话已清空！有什么可以帮助你的吗？</p>
+            </div>
+            <span class="text-xs text-gray-400 mt-1 block">刚刚</span>
+          </div>
+        </div>
+      `;
+
+        chatMessages.insertAdjacentHTML('beforeend', welcomeHtml);
+        scrollToBottom();
+    }
+    // 清空按钮点击事件
+    // 清空按钮点击事件
+    document.getElementById('clear-chat-btn').addEventListener('click', async () => {
+        if (confirm('确定要清空当前对话吗？此操作无法撤销。')) {
+            try {
+                // 调用后端清空接口 - 使用DELETE方法
+                const response = await fetch(`http://localhost:8089/chat/history/clear?sessionId=${encodeURIComponent(sessionId)}`, {
+                    method: 'DELETE'  // 改为DELETE方法
+                });
+
+                if (response.ok) {
+                    // 清空前端界面
+                    clearAllMessages();
+                    console.log('对话已清空');
+                } else {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+            } catch (error) {
+                console.error('清空失败:', error);
+                alert('清空失败，请稍后重试');
+            }
+        }
+    });
+
+
+
+
+
+</script>
+</body>
+</html>
+
+

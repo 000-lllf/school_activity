@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 校园活动管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/register.css}">
+</head>
+<body>
+<!-- 认证容器 -->
+<div class="auth-container">
+    <!-- 认证卡片 -->
+    <div class="auth-card">
+        <!-- 卡片头部 -->
+        <div class="auth-header">
+            <div class="auth-logo">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <h2 class="auth-title">校园活动管理系统</h2>
+        </div>
+
+        <!-- 卡片主体 -->
+        <div class="auth-body">
+            <!-- 错误消息提示 -->
+            <div th:if="${errorMessage}" class="alert alert-danger alert-custom">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <span th:text="${errorMessage}">注册错误</span>
+            </div>
+
+            <!-- 成功消息提示（从重定向过来的消息） -->
+            <div th:if="${successMessage}" class="alert alert-success alert-custom">
+                <i class="fas fa-check-circle me-2"></i>
+                <span th:text="${successMessage}">注册成功</span>
+            </div>
+
+            <!-- 注册表单 -->
+            <form th:action="@{/register}" th:object="${registerRequest}" method="post" id="registerForm">
+                <div class="row">
+                    <!-- 学号 -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="studentId" class="form-label required">学号</label>
+                            <input type="text" class="form-control" id="studentId"
+                                   th:field="*{studentId}"
+                                   placeholder="请输入学号" required>
+                            <div class="invalid-feedback">请输入学号</div>
+                        </div>
+                    </div>
+
+                    <!-- 姓名 -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="name" class="form-label required">姓名</label>
+                            <input type="text" class="form-control" id="name"
+                                   th:field="*{name}"
+                                   placeholder="请输入姓名" required>
+                            <div class="invalid-feedback">请输入姓名</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 密码 -->
+                <div class="form-group">
+                    <label for="password" class="form-label required">密码</label>
+                    <div class="position-relative">
+                        <input type="password" class="form-control" id="password"
+                               th:field="*{password}"
+                               placeholder="请输入密码（6-20位）" required
+                               minlength="6" maxlength="20">
+                        <!-- 密码显示/隐藏按钮 -->
+                        <button type="button" class="password-toggle" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-bar" id="passwordStrength"></div>
+                    </div>
+                    <small class="text-muted">密码长度6-20位，建议包含字母和数字</small>
+                </div>
+
+                <!-- 确认密码 -->
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label required">确认密码</label>
+                    <div class="position-relative">
+                        <input type="password" class="form-control" id="confirmPassword"
+                               placeholder="请再次输入密码" required>
+                        <!-- 密码显示/隐藏按钮 -->
+                        <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- 学院 -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="college" class="form-label">学院</label>
+                            <input type="text" class="form-control" id="college"
+                                   th:field="*{college}"
+                                   placeholder="请输入学院">
+                        </div>
+                    </div>
+
+                    <!-- 专业 -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="major" class="form-label">专业</label>
+                            <input type="text" class="form-control" id="major"
+                                   th:field="*{major}"
+                                   placeholder="请输入专业">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- 手机号 -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="phone" class="form-label">手机号</label>
+                            <input type="tel" class="form-control" id="phone"
+                                   th:field="*{phone}"
+                                   placeholder="请输入手机号">
+                        </div>
+                    </div>
+
+                    <!-- 邮箱 -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="email" class="form-label">邮箱</label>
+                            <input type="email" class="form-control" id="email"
+                                   th:field="*{email}"
+                                   placeholder="请输入邮箱">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 验证码 -->
+                <div class="form-group mb-3">
+                    <label for="captcha" class="form-label required">验证码</label>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-8">
+                            <input type="text" class="form-control" id="captcha"
+                                   th:field="*{captcha}"
+                                   placeholder="请输入验证码" required
+                                   maxlength="4">
+                        </div>
+                        <div class="col-4">
+                            <div class="captcha-container">
+                                <img id="captchaImage"
+                                     th:src="@{/captcha}"
+                                     alt="验证码"
+                                     class="captcha-img"
+                                     onclick="refreshCaptcha()">
+                                <button type="button" class="captcha-refresh" onclick="refreshCaptcha()">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <small class="text-muted">点击图片可刷新验证码</small>
+                </div>
+
+                <!-- 注册按钮 -->
+                <button type="submit" class="btn btn-primary w-100 mt-3">
+                    <i class="fas fa-user-plus me-2"></i>注册账户
+                </button>
+            </form>
+
+            <!-- 登录链接 -->
+            <div class="auth-footer">
+                <p>已有账户？ <a th:href="@{/login}">立即登录</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/register.js}"></script>
+<script th:src="@{/js/captcha.js}"></script>
+</body>
+</html>

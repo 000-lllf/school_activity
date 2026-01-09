@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/@highcharts/grid-pro/grid-pro.js"></script>
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/highcharts-more.js"></script>
+<script src="https://code.highcharts.com/modules/item-series.js"></script>
+<script src="https://code.highcharts.com/modules/treemap.js"></script>
+<script src="https://code.highcharts.com/modules/accessibility.js"></script>
+<script src="https://code.highcharts.com/themes/adaptive.js"></script>
+<script src="https://code.highcharts.com/dashboards/dashboards.js"></script>
+<script src="https://code.highcharts.com/dashboards/modules/layout.js"></script>
+<style>
+    @import url("https://code.highcharts.com/css/highcharts.css");
+    @import url("https://cdn.jsdelivr.net/npm/@highcharts/grid-pro/css/grid-pro.css");
+    @import url("https://code.highcharts.com/dashboards/css/dashboards.css");
+
+    body {
+        transition: background-color 100ms, color 100ms;
+        font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Helvetica,
+                Arial,
+                "Apple Color Emoji",
+                "Segoe UI Emoji",
+                "Segoe UI Symbol",
+                sans-serif;
+        background: var(--highcharts-background-color);
+        color: var(--highcharts-neutral-color-100);
+    }
+
+    .highcharts-description {
+        margin-top: 1em;
+    }
+
+    .highcharts-point {
+        fill-opacity: 0.5;
+    }
+
+    .highcharts-dark .highcharts-point {
+        fill-opacity: 0.9;
+    }
+
+    #dashboard-col-0 h2 {
+        margin-bottom: 0;
+    }
+
+    .inputs-wrapper {
+        padding: 12px;
+        box-shadow: none;
+        margin: 1em;
+    }
+
+    .inputs-wrapper label {
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    /* Responsive */
+
+    /* LARGE */
+    @media (max-width: 1200px) {
+        #dashboard-col-0,
+        #dashboard-col-1 {
+            flex: 1 1 50%;
+        }
+    }
+
+    /* MEDIUM */
+    @media (max-width: 992px) {
+        #dashboard-col-0,
+        #dashboard-col-1 {
+            flex: 1 1 50%;
+        }
+    }
+
+    /* SMALL */
+    @media (max-width: 576px) {
+        #dashboard-col-0,
+        #dashboard-col-1 {
+            flex: 1 1 100%;
+        }
+    }
+
+</style>
+<body>
+<div id="container"></div>
+<div class="inputs-wrapper">
+    <div class="highcharts-description">
+        This demo uses a tri-state theme selector, where the "Light" option
+        applies default colors, and the "Dark" option applies CSS variables for
+        dark colors. The "System default" option applies those color variables
+        only if
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme">
+            prefers-color-scheme
+        </a>
+        is <code>dark</code>.
+    </div>
+
+    <h4>Color theme</h4>
+    <label>
+        <input type="radio" name="color-mode" value="none" checked>
+        System default
+    </label>
+    <label>
+        <input type="radio" name="color-mode" value="light">
+        Light
+    </label>
+    <label>
+        <input type="radio" name="color-mode" value="dark">
+        Dark
+    </label>
+</div>
+<script th:inline="javascript">
+
+    const chartData = /*[[${chartData}]]*/ [];
+    const data = chartData;
+
+    Dashboards.board('container', {
+        dataPool: {
+            connectors: [{
+                id: 'sample',
+                type: 'JSON',
+                data
+            }]
+        },
+        gui: {
+            layouts: [{
+                id: 'layout-1',
+                rows: [{
+                    cells: [{
+                        id: 'dashboard-col-0'
+                    }, {
+                        id: 'dashboard-col-1'
+                    }]
+                }]
+            }]
+        },
+        components: [{
+            renderTo: 'dashboard-col-0',
+            connector: {
+                id: 'sample'
+            },
+            type: 'Highcharts',
+            sync: {
+                highlight: true
+            },
+            chartOptions: {
+                xAxis: {
+                    type: 'category'
+                },
+                yAxis: {
+                    title: ''
+                },
+                credits: {
+                    enabled: false
+                },
+                title: {
+                    text: 'Vitamin A Content in Various Foods',
+                    align: 'left'
+                },
+                accessibility: {
+                    typeDescription: 'Packed bubble chart with 5 points.',
+                    description: `The chart displays points in the form of
+    different-sized bubbles, representing types of food, the
+    size of which corresponds to their vitamin A content.`,
+                    point: {
+                        descriptionFormat: `Vitamin A content in {name}:
+    {value} micrograms`
+                    }
+                },
+                legend: {
+                    enabled: false
+                },
+                chart: {
+                    animation: false,
+                    type: 'packedbubble'
+                },
+                tooltip: {
+                    stickOnContact: true
+                },
+                plotOptions: {
+                    series: {
+                        colorByPoint: true,
+                        maxSize: '100%',
+                        minSize: '40%',
+                        dataLabels: {
+                            enabled: true,
+                            format: '{key}',
+                            style: {
+                                textOuline: '1px'
+                            }
+                        },
+                        tooltip: {
+                            headerFormat: '{point.key}:',
+                            pointFormat: ' {point.y} μg'
+                        }
+                    }
+                }
+            }
+        }, {
+            renderTo: 'dashboard-col-1',
+            type: 'Grid',
+            connector: {
+                id: 'sample'
+            },
+            className: 'grid',
+            sync: {
+                highlight: true
+            },
+            gridOptions: {
+                credits: {
+                    enabled: false
+                },
+                columns: {
+                    id: 'Vitamin A',
+                    header: {
+                        format: '{id} μg'
+                    }
+                }
+            }
+        }]
+    }, true);
+
+    // Override theme from demo page
+    document.body.className = '';
+    [...document.querySelectorAll('input[name="color-mode"]')]
+        .forEach(input => {
+            input.addEventListener('click', e => {
+                document.body.className =
+                    e.target.value === 'none' ? '' : `highcharts-${e.target.value}`;
+            });
+        });
+
+</script>
+
+</body>
+</html>

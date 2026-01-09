@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拒绝活动审核 - 校园活动管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* 主容器样式 */
+        .main-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* 卡片样式 */
+        .reject-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .card-header-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            border-bottom: none;
+            padding: 1.5rem 2rem;
+        }
+
+        .card-header-danger h4 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        /* 活动信息样式 */
+        .activity-info {
+            background-color: #f8f9fa;
+            border-left: 4px solid #0d6efd;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .activity-info .activity-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .activity-info .activity-detail {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        /* 表单样式 */
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+        }
+
+        /* 按钮样式 */
+        .btn-danger-custom {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-secondary-custom {
+            background-color: #6c757d;
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-custom:hover {
+            background-color: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        /* 警告提示 */
+        .warning-alert {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .warning-alert i {
+            color: #ffc107;
+            font-size: 1.2rem;
+        }
+
+        /* 页面标题 */
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .page-header h2 {
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: #666;
+            margin-bottom: 0;
+        }
+
+        /* 字符计数器 */
+        .char-counter {
+            font-size: 0.875rem;
+            color: #6c757d;
+            text-align: right;
+            margin-top: 0.25rem;
+        }
+
+        .char-counter.warning {
+            color: #ffc107;
+        }
+
+        .char-counter.danger {
+            color: #dc3545;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1rem auto;
+            }
+
+            .card-body {
+                padding: 1.5rem;
+            }
+
+            .d-flex.justify-content-between {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="fas fa-calendar-alt"></i>
+            校园活动管理系统
+            <span th:if="${user?.role == 'ADMIN'}" class="badge bg-warning ms-2">管理端</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- 所有用户都能访问 -->
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/main}">
+                        <i class="fas fa-home"></i>首页
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/list}">
+                        <i class="fas fa-list"></i>活动浏览
+                    </a>
+                </li>
+
+                <!-- =========== 管理员专属菜单 =========== -->
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/activity/review}">
+                        <i class="fas fa-check-circle"></i>活动审核
+                    </a>
+                </li>
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/users}">
+                        <i class="fas fa-users-cog"></i>用户管理
+                    </a>
+                </li>
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/combined-charts}">
+                        <i class="fas fa-chart-bar"></i>系统统计
+                    </a>
+                </li>
+                <!-- =========== 管理员专属菜单结束 =========== -->
+
+                <!-- =========== 学生/活动发起者菜单 =========== -->
+                <!-- 这些菜单对管理员隐藏 -->
+                <li th:if="${user?.role != 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/organizer/manage}">
+                        <i class="fas fa-tasks"></i>我的活动
+                    </a>
+                </li>
+                <li th:if="${user?.role != 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/my-participations}">
+                        <i class="fas fa-user-check"></i>我的参与
+                    </a>
+                </li>
+                <!-- =========== 学生/活动发起者菜单结束 =========== -->
+
+                <!-- 个人中心 - 所有用户都能访问 -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/profile}">
+                        <i class="fas fa-user-cog"></i>个人中心
+                    </a>
+                </li>
+            </ul>
+
+            <!-- 用户信息保持不变 -->
+            <div class="user-info">
+                <div th:if="${user != null}">
+                    <div class="fw-bold" th:text="${user.name}"></div>
+                    <div class="small">
+                        <a th:href="@{/logout}" class="text-white text-decoration-none">退出登录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 主内容区 -->
+<div class="main-container">
+    <!-- 页面标题 -->
+    <div class="page-header">
+        <h2><i class="fas fa-ban me-2"></i>拒绝活动审核</h2>
+        <p>请详细说明拒绝该活动的原因，此信息将发送给活动发起者</p>
+    </div>
+
+    <!-- 活动信息 -->
+    <div class="activity-info">
+        <div class="activity-name">
+            <i class="fas fa-calendar-check me-2"></i>
+            活动名称：<span th:text="${activity.activityName}"></span>
+        </div>
+        <div class="activity-detail">
+            <div class="row">
+                <div class="col-md-6">
+                    <i class="fas fa-hashtag me-1"></i>编码：<span th:text="${activity.activityCode}"></span>
+                </div>
+                <div class="col-md-6">
+                    <i class="fas fa-map-marker-alt me-1"></i>场地：<span th:text="${activity.activityVenue}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 警告提示 -->
+    <div class="warning-alert">
+        <div class="d-flex">
+            <i class="fas fa-exclamation-triangle me-3 mt-1"></i>
+            <div>
+                <strong>重要提醒：</strong>
+                <p class="mb-0">拒绝操作不可撤销。请务必提供清晰、具体的拒绝原因，以便活动发起者理解问题所在并进行修改。拒绝后，活动将返回给发起者重新编辑。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 拒绝表单 -->
+    <div class="reject-card card">
+        <div class="card-header-danger">
+            <h4><i class="fas fa-times-circle me-2"></i>填写拒绝原因</h4>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/activity/review/{id}/reject(id=${activity.activityId})}" method="post" id="rejectForm">
+                <div class="mb-4">
+                    <label for="rejectionReason" class="form-label">
+                        <i class="fas fa-comment-dots me-2"></i>拒绝原因 *
+                    </label>
+                    <textarea class="form-control" id="rejectionReason" name="rejectionReason"
+                              rows="8" required minlength="10" maxlength="500"
+                              placeholder="请详细说明拒绝该活动的原因，例如：
+1. 活动内容不符合校园管理规定
+2. 活动时间与其他活动冲突
+3. 活动场地无法使用
+4. 活动信息不完整或有误
+5. 其他原因..."
+                              oninput="updateCharCounter(this)"></textarea>
+                    <div class="char-counter" id="charCounter">
+                        最少10个字符，最多500个字符（已输入 <span id="charCount">0</span> 个字符）
+                    </div>
+                    <div class="form-text text-muted">
+                        <i class="fas fa-lightbulb me-1"></i>
+                        请尽量提供具体的修改建议，这将帮助活动发起者更快地完善活动内容。
+                    </div>
+                </div>
+
+                <!-- 错误提示 -->
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-danger-custom" onclick="return confirmReject()">
+                        <i class="fas fa-ban me-2"></i>确认拒绝
+                    </button>
+                    <a th:href="@{/admin/activity/review/{id}(id=${activity.activityId})}" class="btn btn-secondary-custom">
+                        <i class="fas fa-arrow-left me-2"></i>返回详情页面
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 字符计数器
+    function updateCharCounter(textarea) {
+        const charCount = textarea.value.length;
+        const charCounter = document.getElementById('charCounter');
+        const charCountSpan = document.getElementById('charCount');
+
+        charCountSpan.textContent = charCount;
+
+        // 根据字符数改变颜色
+        charCounter.className = 'char-counter';
+        if (charCount < 10) {
+            charCounter.classList.add('danger');
+        } else if (charCount < 50) {
+            charCounter.classList.add('warning');
+        }
+    }
+
+    // 确认拒绝
+    function confirmReject() {
+        const reason = document.getElementById('rejectionReason').value.trim();
+
+        if (!reason) {
+            alert('请填写拒绝原因！');
+            return false;
+        }
+
+        if (reason.length < 10) {
+            alert('拒绝原因至少需要10个字符，请详细说明原因。');
+            return false;
+        }
+
+        return confirm('确认要拒绝该活动吗？此操作不可撤销。');
+    }
+
+    // 页面加载时初始化字符计数器
+    document.addEventListener('DOMContentLoaded', function() {
+        const textarea = document.getElementById('rejectionReason');
+        updateCharCounter(textarea);
+
+        // 表单提交验证
+        document.getElementById('rejectForm').addEventListener('submit', function(e) {
+            const reason = textarea.value.trim();
+
+            if (!reason) {
+                e.preventDefault();
+                alert('请填写拒绝原因！');
+                textarea.focus();
+                return;
+            }
+
+            if (reason.length < 10) {
+                e.preventDefault();
+                alert('拒绝原因至少需要10个字符，请详细说明原因。');
+                textarea.focus();
+                return;
+            }
+
+            if (reason.length > 500) {
+                e.preventDefault();
+                alert('拒绝原因不能超过500个字符！');
+                textarea.focus();
+                return;
+            }
+        });
+    });
+</script>
+</body>
+</html>

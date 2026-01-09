@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园活动管理系统 - 我的报名信息</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/person.css}">
+
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="fas fa-calendar-alt"></i>
+            校园活动管理系统
+            <span th:if="${user?.role == 'ADMIN'}" class="badge bg-warning ms-2">管理端</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- 所有用户都能访问 -->
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/main}">
+                        <i class="fas fa-home"></i>首页
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/list}">
+                        <i class="fas fa-list"></i>活动浏览
+                    </a>
+                </li>
+
+                <!-- =========== 管理员专属菜单 =========== -->
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/activity/review}">
+                        <i class="fas fa-check-circle"></i>活动审核
+                    </a>
+                </li>
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/users}">
+                        <i class="fas fa-users-cog"></i>用户管理
+                    </a>
+                </li>
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/combined-charts}">
+                        <i class="fas fa-chart-bar"></i>系统统计
+                    </a>
+                </li>
+                <!-- =========== 管理员专属菜单结束 =========== -->
+
+                <!-- =========== 学生/活动发起者菜单 =========== -->
+                <!-- 这些菜单对管理员隐藏 -->
+                <li th:if="${user?.role != 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/organizer/manage}">
+                        <i class="fas fa-tasks"></i>我的活动
+                    </a>
+                </li>
+                <li th:if="${user?.role != 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/my-participations}">
+                        <i class="fas fa-user-check"></i>我的参与
+                    </a>
+                </li>
+                <!-- =========== 学生/活动发起者菜单结束 =========== -->
+
+                <!-- 个人中心 - 所有用户都能访问 -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/profile}">
+                        <i class="fas fa-user-cog"></i>个人中心
+                    </a>
+                </li>
+            </ul>
+
+            <!-- 用户信息保持不变 -->
+            <div class="user-info">
+                <div th:if="${user != null}">
+                    <div class="fw-bold" th:text="${user.name}"></div>
+                    <div class="small">
+                        <a th:href="@{/logout}" class="text-white text-decoration-none">退出登录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 主内容区 -->
+<div class="main-container">
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-user-check"></i>我的报名信息
+            </h1>
+            <p class="page-subtitle">查看和管理您已报名的校园活动</p>
+        </div>
+
+        <!-- 搜索区域 -->
+        <!-- 搜索区域 -->
+        <div class="search-section">
+            <h3 class="search-title"><i class="fas fa-search me-2"></i>搜索我的报名</h3>
+
+            <!-- 重要：将 method="post" 改为 method="get" -->
+            <form th:action="@{/my-participations}" method="get" class="search-form">
+                <div class="row g-3">
+                    <!-- 时间范围 -->
+                    <div class="col-md-6">
+                        <label class="form-label">活动时间范围</label>
+                        <div class="search-input-group">
+                            <div class="row g-2">
+                                <div class="col">
+                                    <!-- 将单引号改为双引号 -->
+                                    <input name="startTime" type="datetime-local" class="form-control"
+                                           th:value="${#temporals.format(searchStartTime, &quot;yyyy-MM-dd'T'HH:mm&quot;)}"
+                                           placeholder="开始时间">
+
+                                </div>
+                                <div class="col-auto d-flex align-items-center">
+                                    <span class="text-muted px-2">至</span>
+                                </div>
+                                <div class="col">
+
+
+
+
+                                    <input name="endTime" type="datetime-local" class="form-control"
+                                           th:value="${#temporals.format(searchEndTime, &quot;yyyy-MM-dd'T'HH:mm&quot;)}"
+                                           placeholder="结束时间">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 活动名称搜索 -->
+                    <div class="col-md-3">
+                        <label class="form-label">活动名称</label>
+                        <div class="search-input-group">
+                            <!-- 添加 th:value 用于回显搜索条件 -->
+                            <input name="activityName" type="text" class="form-control"
+                                   th:value="${searchActivityName}"
+                                   placeholder="输入活动名称...">
+                        </div>
+                    </div>
+
+                    <!-- 活动地点搜索 -->
+                    <div class="col-md-3">
+                        <label class="form-label">活动地点</label>
+                        <div class="search-input-group">
+                            <!-- 添加 th:value 用于回显搜索条件 -->
+                            <input name="activityVenue" type="text" class="form-control"
+                                   th:value="${searchActivityVenue}"
+                                   placeholder="输入活动地点...">
+                        </div>
+                    </div>
+
+                    <!-- 按钮区域 -->
+                    <div class="col-12 mt-4">
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="fas fa-search me-2"></i>搜索报名
+                            </button>
+                            <!-- 重置按钮改为链接形式 -->
+                            <a th:href="@{/my-participations}" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-2"></i>重置条件
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!-- 报名列表 -->
+        <div th:if="${userAndActivityList != null && !userAndActivityList.isEmpty()}">
+            <div class="registrations-container">
+
+                <div class="d-flex justify-content-center" th:each="item : ${userAndActivityList}">
+                    <div class="card mb-3" style="max-width: 1000px; width: 100%;"> <!-- 增加了max-width -->
+                        <div class="row g-0">
+                            <div class="col-md-4">
+
+                                <img src="../../img/我报名的活动.webp"  class="img-fluid rounded-start" alt="预约二维码" style="height: 300px; object-fit: cover;"> <!--高度 -->
+                            </div>
+                            <div class="col-md-8">
+
+
+
+                                <div class="card-body h-100 d-flex flex-column justify-content-between"> <!-- 添加了flex布局 -->
+                                    <div>
+
+                                        <h5 class="card-title" th:text="${item.activityName}">Id</h5>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                                        <div>
+
+                                            <strong>报名人：</strong>
+                                            <strong th:text="${item.name}">lisi</strong>
+                                        </div>
+                                        <div>
+                                            <strong>学号：</strong>
+                                            <strong th:text="${item.studentId}">123456</strong>
+                                        </div>
+                                        <div>
+                                            <div>
+                                                <strong>活动开始时间：</strong>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${item.activityStartTime}">活动开始时间：</strong>
+                                            </div>
+
+                                        </div>
+
+                                        <div>
+                                            <div>
+                                                <strong>活动结束时间：</strong>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${item.activityEndTime}">活动结束时间：</strong>
+                                            </div>
+
+                                        </div>
+                                        <div>
+                                            <div>
+                                                <strong>报名开始时间：</strong>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${item.registrationStartTime}">报名开始时间：</strong>
+                                            </div>
+
+                                        </div>
+                                        <div>
+                                            <div>
+                                                <strong>报名结束时间：</strong>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${item.registrationEndTime}">报名结束时间：</strong>
+                                            </div>
+
+                                        </div>
+
+                                        <small class="text-muted" >活动地点：</small>
+                                        <small class="text-muted" th:text="${item.activityVenue}">Last updated 3 mins ago</small>
+
+
+                                    </div>
+
+
+                                    <form th:action="@{/cancel/{activityId}(activityId=${item.activityId})}" method="post" style="display:inline;">
+
+                                        <button type="submit" class="btn btn-primary-custom">
+                                            取消报名
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+        <!-- 空状态 -->
+        <div th:if="${userAndActivityList == null || userAndActivityList.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3 class="empty-state-title">暂无报名记录</h3>
+            <p class="empty-state-text">您还没有报名参加任何活动，快去浏览精彩活动并报名参加吧！</p>
+            <a th:href="@{/list}" class="btn btn-primary-custom">
+                <i class="fas fa-search me-2"></i>浏览活动
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 底部信息 -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-links">
+            <a href="#" class="footer-link">关于我们</a>
+            <a href="#" class="footer-link">帮助中心</a>
+            <a href="#" class="footer-link">隐私政策</a>
+            <a href="#" class="footer-link">服务条款</a>
+        </div>
+        <div class="mt-3">
+            <p>© 2025 校园活动管理系统</p>
+            <p class="small text-muted">
+                当前用户: <span th:text="${user.name ?: '未登录'}"></span> |
+                学号: <span th:text="${user.studentId ?: 'N/A'}"></span> |
+                身份: <span th:text="${user.role == 'ADMIN' ? '管理员' : '学生'}"></span>
+                系统时间: <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss')}"></span>
+            </p>
+        </div>
+    </div>
+</footer>
+
+<!-- 引入Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

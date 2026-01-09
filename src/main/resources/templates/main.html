@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园活动管理系统 - 主界面</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+
+
+<body>
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="fas fa-calendar-alt"></i>
+            校园活动管理系统
+            <span th:if="${user?.role == 'ADMIN'}" class="badge bg-warning ms-2">管理端</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- 所有用户都能访问 -->
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/main}">
+                        <i class="fas fa-home"></i>首页
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/list}">
+                        <i class="fas fa-list"></i>活动浏览
+                    </a>
+                </li>
+
+                <!-- =========== 管理员专属菜单 =========== -->
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/activity/review}">
+                        <i class="fas fa-check-circle"></i>活动审核
+                    </a>
+                </li>
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/users}">
+                        <i class="fas fa-users-cog"></i>用户管理
+                    </a>
+                </li>
+                <li th:if="${user?.role == 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/combined-charts}">
+                        <i class="fas fa-chart-bar"></i>系统统计
+                    </a>
+                </li>
+                <!-- =========== 管理员专属菜单结束 =========== -->
+
+                <!-- =========== 学生/活动发起者菜单 =========== -->
+                <!-- 这些菜单对管理员隐藏 -->
+                <li th:if="${user?.role != 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/organizer/manage}">
+                        <i class="fas fa-tasks"></i>我的活动
+                    </a>
+                </li>
+                <li th:if="${user?.role != 'ADMIN'}" class="nav-item">
+                    <a class="nav-link" th:href="@{/my-participations}">
+                        <i class="fas fa-user-check"></i>我的参与
+                    </a>
+                </li>
+                <!-- =========== 学生/活动发起者菜单结束 =========== -->
+
+                <!-- 个人中心 - 所有用户都能访问 -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/profile}">
+                        <i class="fas fa-user-cog"></i>个人中心
+                    </a>
+                </li>
+            </ul>
+
+            <!-- 用户信息保持不变 -->
+            <div class="user-info">
+                <div th:if="${user != null}">
+                    <div class="fw-bold" th:text="${user.name}"></div>
+                    <div class="small">
+                        <a th:href="@{/logout}" class="text-white text-decoration-none">退出登录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 主内容区 -->
+<div class="main-container">
+    <!-- 欢迎卡片 -->
+    <div class="welcome-card">
+        <h1 class="welcome-title">
+            欢迎回来，<span th:text="${user?.name ?: '用户'}"></span>！
+            <span th:if="${user?.role == 'ADMIN'}" class="badge-custom badge-admin">
+                    管理员
+                </span>
+        </h1>
+        <p class="welcome-subtitle">
+            今天是 <span th:text="${#dates.format(#dates.createNow(), 'yyyy年MM月dd日 EEEE')}"></span>，
+            <span th:unless="${user?.college != null and user?.major != null}">
+                    欢迎使用校园活动管理系统
+                </span>
+        </p>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+        <!-- 总活动数（所有人可见） -->
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-value" th:text="${stats?.totalActivities ?: '0'}">0</div>
+            <div class="stat-label">总活动数</div>
+        </div>
+
+        <!-- 我的参与（所有人可见） -->
+        <div th:if="${user?.role != 'ADMIN'}"  class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div class="stat-value" th:text="${stats?.myParticipations ?: '0'}">0</div>
+            <div class="stat-label">我的参与</div>
+        </div>
+
+        <!-- 我创建的活动（所有人都是发起者，所以都可见） -->
+        <div th:if="${user?.role != 'ADMIN'}"  class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-plus-circle"></i>
+            </div>
+            <div class="stat-value" th:text="${stats?.myCreatedActivities ?: '0'}">0</div>
+            <div class="stat-label">创建的活动</div>
+        </div>
+
+        <!-- 如果是管理员，显示待审核数 -->
+        <div th:if="${user?.role == 'ADMIN'}" class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value" th:text="${stats?.pendingApproval ?: '0'}">0</div>
+            <div class="stat-label">待审核活动</div>
+        </div>
+
+        <!-- 如果是管理员，显示总用户数 -->
+        <div th:if="${user?.role == 'ADMIN'}" class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value" th:text="${stats?.totalUsers ?: '0'}">0</div>
+            <div class="stat-label">总用户数</div>
+        </div>
+    </div>
+
+    <!-- 快速操作 -->
+    <div class="quick-actions">
+        <h3 class="section-title">快速操作</h3>
+        <div class="actions-grid">
+            <!-- 所有人可用的操作 -->
+            <a th:href="@{/list}" class="action-btn">
+                <div class="action-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="action-title">浏览活动</div>
+                <div class="action-desc">发现并参加有趣的活动</div>
+            </a>
+
+            <!-- 所有人都是活动发起者，所以都可以创建活动 -->
+            <a th:if="${user?.role != 'ADMIN'}" th:href="@{/organizer/create}" class="action-btn" >
+                <div class="action-icon">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <div class="action-title">创建活动</div>
+                <div class="action-desc">发起新的校园活动</div>
+            </a>
+
+            <!-- 所有人都是活动发起者，所以都可以管理活动 -->
+            <a th:if="${user?.role != 'ADMIN'}"  th:href="@{/organizer/manage}" class="action-btn">
+                <div class="action-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="action-title">我的活动</div>
+                <div class="action-desc">管理我创建的活动</div>
+            </a>
+
+            <!-- 查看我参与的活动 -->
+            <a th:if="${user?.role != 'ADMIN'}"  th:href="@{/my-participations}" class="action-btn">
+                <div class="action-icon">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="action-title">我的参与</div>
+                <div class="action-desc">查看已报名的活动</div>
+            </a>
+
+            <!-- 管理员专用的操作 -->
+            <a th:if="${user?.role == 'ADMIN'}" th:href="@{/admin/activity/review}" class="action-btn">
+                <div class="action-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="action-title">活动审核</div>
+                <div class="action-desc">审核待处理的活动</div>
+            </a>
+
+            <a th:if="${user?.role == 'ADMIN'}" th:href="@{/admin/users}" class="action-btn">
+                <div class="action-icon">
+                    <i class="fas fa-users-cog"></i>
+                </div>
+                <div class="action-title">用户管理</div>
+                <div class="action-desc">管理系统所有用户</div>
+            </a>
+
+            <a th:if="${user?.role == 'ADMIN'}" th:href="@{/combined-charts}" class="action-btn">
+                <div class="action-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="action-title">系统统计</div>
+                <div class="action-desc">查看详细统计数据</div>
+            </a>
+
+            <!-- 所有人可用的操作 -->
+            <a th:href="@{/profile}" class="action-btn">
+                <div class="action-icon">
+                    <i class="fas fa-user-cog"></i>
+                </div>
+                <div class="action-title">个人中心</div>
+                <div class="action-desc">修改个人信息</div>
+            </a>
+        </div>
+    </div>
+</div>
+<!-- AI助手气泡组件 -->
+<div id="ai-assistant" class="ai-assistant">
+    <!-- 气泡状态 -->
+    <div id="ai-bubble" class="ai-bubble">
+        <div class="ai-icon">
+            <i class="fas fa-robot"></i>
+        </div>
+        <div class="ai-pulse"></div>
+    </div>
+
+    <!-- 对话框状态 -->
+    <div id="ai-dialog" class="ai-dialog">
+        <div class="ai-dialog-header">
+            <h5>AI聊天助手</h5>
+            <button id="ai-minimize" class="ai-minimize-btn">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+        <div class="ai-dialog-body">
+            <iframe id="ai-chat-frame" src="/chat" frameborder="0"></iframe>
+        </div>
+    </div>
+</div>
+
+<!-- 添加AI气泡的CSS样式 -->
+<style>
+    /* AI助手样式 */
+    .ai-assistant {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 1050;
+    }
+
+    /* 气泡样式 */
+    .ai-bubble {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #41d675 0%, #20d869 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 20px rgba(111, 247, 74, 0.4);
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        border: 3px solid white;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .ai-bubble:hover {
+        transform: scale(1.15);
+        box-shadow: 0 8px 25px rgba(47, 195, 87, 0.6);
+    }
+
+    .ai-icon {
+        color: white;
+        font-size: 28px;
+        transition: transform 0.3s;
+    }
+
+    .ai-bubble:hover .ai-icon {
+        transform: rotate(15deg);
+    }
+
+    .ai-pulse {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: rgba(82, 179, 124, 0.4);
+        animation: pulse 2s infinite;
+        z-index: -1;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            opacity: 0.8;
+        }
+        100% {
+            transform: scale(1.5);
+            opacity: 0;
+        }
+    }
+
+    /* 对话框样式 */
+    .ai-dialog {
+        width: 380px;
+        height: 550px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        animation: dialogAppear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    @keyframes dialogAppear {
+        from {
+            opacity: 0;
+            transform: scale(0.8) translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    .ai-dialog-header {
+        background: linear-gradient(135deg, #17ba76 0%, #49ddb1 100%);
+        color: white;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .ai-dialog-header h5 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ai-dialog-header h5:before {
+        content: '💬';
+        font-size: 18px;
+    }
+
+    .ai-minimize-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+
+    .ai-minimize-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: rotate(90deg);
+    }
+
+    .ai-dialog-body {
+        flex: 1;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .ai-dialog-body iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: white;
+    }
+
+    /* 通知徽章 */
+    .ai-notification {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ff4757;
+        color: white;
+        font-size: 12px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        animation: bounce 0.5s ease infinite alternate;
+        box-shadow: 0 2px 10px rgba(255, 71, 87, 0.4);
+        border: 2px solid white;
+    }
+
+    @keyframes bounce {
+        from { transform: scale(1); }
+        to { transform: scale(1.1); }
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+        .ai-assistant {
+            bottom: 20px;
+            right: 20px;
+        }
+
+        .ai-bubble {
+            width: 60px;
+            height: 60px;
+        }
+
+        .ai-icon {
+            font-size: 24px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .ai-dialog {
+            width: calc(100vw - 40px);
+            height: 70vh;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 20px;
+            max-width: 400px;
+            max-height: 600px;
+        }
+
+        .ai-assistant {
+            bottom: 15px;
+            right: 15px;
+        }
+    }
+
+    /* 深色主题支持 */
+    @media (prefers-color-scheme: dark) {
+        .ai-dialog {
+            background: #2d3748;
+            border-color: #4a5568;
+        }
+
+        .ai-dialog-body {
+            background: #1a202c;
+        }
+    }
+</style>
+
+<!-- 添加AI气泡的JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const aiAssistant = document.getElementById('ai-assistant');
+        const aiBubble = document.getElementById('ai-bubble');
+        const aiDialog = document.getElementById('ai-dialog');
+        const aiMinimizeBtn = document.getElementById('ai-minimize');
+        const aiChatFrame = document.getElementById('ai-chat-frame');
+
+        // 检查是否第一次访问，显示引导提示
+        const isFirstVisit = !localStorage.getItem('aiAssistantVisited');
+
+        if (isFirstVisit) {
+            // 添加新消息通知
+            const notification = document.createElement('div');
+            notification.className = 'ai-notification';
+            notification.textContent = '!';
+            aiBubble.appendChild(notification);
+
+            // 添加引导提示
+            setTimeout(() => {
+                showWelcomeTooltip();
+            }, 1000);
+
+            localStorage.setItem('aiAssistantVisited', 'true');
+        }
+
+        // 气泡点击事件
+        aiBubble.addEventListener('click', function() {
+            aiBubble.style.display = 'none';
+            aiDialog.style.display = 'flex';
+
+            // 移除通知徽章
+            const notification = aiBubble.querySelector('.ai-notification');
+            if (notification) {
+                notification.remove();
+            }
+
+            // 加载聊天页面
+            if (!aiChatFrame.src || aiChatFrame.src.includes('about:blank')) {
+                aiChatFrame.src = '/chat';
+            }
+
+            // 播放点击音效（可选）
+            playClickSound();
+        });
+
+        // 最小化按钮点击事件
+        aiMinimizeBtn.addEventListener('click', function() {
+            aiDialog.style.display = 'none';
+            aiBubble.style.display = 'flex';
+            playClickSound();
+        });
+
+        // 点击对话框外部不会关闭（保持简单交互）
+
+        // 监听iframe消息
+        window.addEventListener('message', function(event) {
+            if (event.data === 'minimizeChat') {
+                aiDialog.style.display = 'none';
+                aiBubble.style.display = 'flex';
+            }
+        });
+
+        // 工具函数
+        function playClickSound() {
+            // 创建点击音效
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // 音效失败静默处理
+            }
+        }
+
+        function showWelcomeTooltip() {
+            // 创建引导提示
+            const tooltip = document.createElement('div');
+            tooltip.style.cssText = `
+                position: fixed;
+                bottom: 120px;
+                right: 30px;
+                background: white;
+                color: #333;
+                padding: 15px;
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+                max-width: 250px;
+                font-size: 14px;
+                line-height: 1.5;
+                z-index: 1060;
+                animation: tooltipSlide 0.5s ease;
+                border-left: 4px solid #4a6cf7;
+            `;
+
+            const tooltipKeyframes = `
+                @keyframes tooltipSlide {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            `;
+
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = tooltipKeyframes;
+               document.head.appendChild(styleSheet);
+
+            tooltip.innerHTML = `
+                <div style="font-weight: bold; margin-bottom: 5px; color: #4af795;">
+                    <i class="fas fa-lightbulb" style="margin-right: 8px;"></i>
+                    发现新功能！
+                </div>
+                <div>点击AI助手图标，获取活动管理的智能建议和帮助</div>
+                <div style="text-align: right; margin-top: 10px;">
+                    <button onclick="this.parentElement.parentElement.remove()"
+                            style="background: #4af787; color: white; border: none; padding: 5px 12px; border-radius: 15px; font-size: 12px; cursor: pointer;">
+                        知道了
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(tooltip);
+
+            // 5秒后自动消失
+            setTimeout(() => {
+                if (tooltip.parentElement) {
+                    tooltip.style.opacity = '0';
+                    tooltip.style.transform = 'translateY(10px)';
+                    tooltip.style.transition = 'all 0.3s';
+                    setTimeout(() => {
+                        if (tooltip.parentElement) {
+                            tooltip.remove();
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+
+        // 添加键盘快捷键支持（按ESC关闭对话框）
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && aiDialog.style.display === 'flex') {
+                aiDialog.style.display = 'none';
+                aiBubble.style.display = 'flex';
+            }
+
+            // Ctrl+Shift+A 快速打开/关闭AI助手
+            if (event.ctrlKey && event.shiftKey && event.key === 'A') {
+                event.preventDefault();
+                if (aiDialog.style.display === 'flex') {
+                    aiDialog.style.display = 'none';
+                    aiBubble.style.display = 'flex';
+                } else {
+                    aiBubble.click();
+                }
+            }
+        });
+
+        // 添加拖拽功能（可选）
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        aiDialog.addEventListener('mousedown', function(e) {
+            if (e.target === aiDialog || e.target.closest('.ai-dialog-header')) {
+                isDragging = true;
+                const rect = aiDialog.getBoundingClientRect();
+                dragOffset = {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+                aiDialog.style.cursor = 'grabbing';
+            }
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (isDragging) {
+                aiDialog.style.position = 'fixed';
+                aiDialog.style.left = (e.clientX - dragOffset.x) + 'px';
+                aiDialog.style.top = (e.clientY - dragOffset.y) + 'px';
+                aiDialog.style.transform = 'none';
+            }
+        });
+
+        document.addEventListener('mouseup', function() {
+            isDragging = false;
+            aiDialog.style.cursor = '';
+        });
+    });
+
+    // 全局辅助函数
+    window.showAIAssistant = function() {
+        document.getElementById('ai-bubble').click();
+    };
+
+    window.hideAIAssistant = function() {
+        const dialog = document.getElementById('ai-dialog');
+        const bubble = document.getElementById('ai-bubble');
+        if (dialog.style.display === 'flex') {
+            dialog.style.display = 'none';
+            bubble.style.display = 'flex';
+        }
+    };
+</script>
+
+<!-- 底部信息 -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-links">
+            <a href="#" class="footer-link">关于我们</a>
+            <a href="#" class="footer-link">帮助中心</a>
+            <a href="#" class="footer-link">隐私政策</a>
+            <a href="#" class="footer-link">服务条款</a>
+        </div>
+        <div class="mt-3">
+            <p>© 2025 校园活动管理系统</p>
+            <p class="small text-muted">
+                当前用户: <span th:text="${user?.name ?: '未登录'}"></span> |
+                学号: <span th:text="${user?.studentId ?: 'N/A'}"></span> |
+                身份: <span th:text="${user?.role == 'ADMIN' ? '管理员' : '学生'}"></span>
+                系统时间: <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss')}"></span>
+            </p>
+        </div>
+    </div>
+</footer>
+
+<!-- 引入Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+
+</body>
+</html>

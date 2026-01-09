@@ -1,0 +1,293 @@
+ /* 全局样式 */
+:root {
+    --primary-green: #10b981;
+    --light-green: #d1fae5;
+    --dark-green: #059669;
+    --white: #ffffff;
+    --light-gray: #f9fafb;
+    --gray: #9ca3af;
+    --dark-gray: #4b5563;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --radius: 12px;
+}
+
+body {
+    background: linear-gradient(135deg, #f0fdf4 0%, #f9fafb 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+}
+
+/* 认证容器样式 */
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.auth-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 500px;
+    padding: 40px;
+    border: none;
+}
+
+/* 卡片头部样式 */
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-logo {
+    font-size: 48px;
+    color: var(--primary-green);
+    margin-bottom: 15px;
+}
+
+.auth-title {
+    color: var(--dark-green);
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.auth-subtitle {
+    color: var(--gray);
+    font-size: 16px;
+}
+
+/* 表单样式 */
+.form-label {
+    color: var(--dark-gray);
+    font-weight: 500;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.form-label.required::after {
+    content: " *";
+    color: #dc2626;
+}
+
+.form-control {
+    padding: 12px 15px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: all 0.3s;
+    background-color: var(--light-gray);
+}
+
+.form-control:focus {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    background-color: var(--white);
+}
+
+.form-control.is-invalid {
+    border-color: #dc2626;
+}
+
+.form-control.is-valid {
+    border-color: var(--primary-green);
+}
+
+.invalid-feedback {
+    font-size: 13px;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    margin-top: 5px;
+}
+
+.invalid-feedback i {
+    margin-right: 5px;
+}
+
+.text-muted {
+    color: var(--gray) !important;
+    font-size: 13px;
+}
+
+/* 按钮样式 */
+.btn-primary {
+    background-color: var(--primary-green);
+    border-color: var(--primary-green);
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: var(--dark-green);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(16, 185, 129, 0.2);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* 警告框样式 */
+.alert-custom {
+    border-radius: 8px;
+    border: none;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.alert-danger {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.alert-success {
+    background-color: var(--light-green);
+    color: var(--dark-green);
+}
+
+/* 密码输入框样式 */
+.position-relative {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--gray);
+    cursor: pointer;
+    padding: 5px;
+    z-index: 2;
+}
+
+.password-toggle:hover {
+    color: var(--dark-gray);
+}
+
+/* 验证码样式 */
+.captcha-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.captcha-img {
+    height: 45px;
+    border-radius: 8px;
+    border: 2px solid #e5e7eb;
+    cursor: pointer;
+    flex: 1;
+    background-color: var(--light-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 22px;
+    color: var(--dark-green);
+    letter-spacing: 3px;
+    user-select: none;
+}
+
+.captcha-refresh {
+    background-color: var(--light-green);
+    border: none;
+    color: var(--primary-green);
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.captcha-refresh:hover {
+    background-color: #a7f3d0;
+    color: var(--dark-green);
+}
+
+/* 底部链接 */
+.auth-footer {
+    text-align: center;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+    color: var(--gray);
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: var(--primary-green);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    color: var(--dark-green);
+    text-decoration: underline;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .auth-card {
+        padding: 30px 25px;
+    }
+
+    body {
+        padding: 15px;
+    }
+}
+
+/* 表单组间距 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+/* 行间距 */
+.row {
+    margin-bottom: 10px;
+}
+
+.row .form-group {
+    margin-bottom: 0;
+}
+
+/* 密码强度指示器 */
+.password-strength {
+    height: 4px;
+    border-radius: 2px;
+    background: #e5e7eb;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.strength-bar {
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s;
+}
+
+.strength-weak {
+    background-color: #ef4444;
+}
+
+.strength-medium {
+    background-color: #f59e0b;
+}
+
+.strength-strong {
+    background-color: var(--primary-green);
+}
